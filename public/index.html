@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SkillGraph - CognoDB Traversal Dashboard</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Vis.js -->
+    <script
+        type="text/javascript"
+        src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js">
+    </script>
+</head>
+
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased">
+
+    <!-- Header -->
+    <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-50">
+
+        <div class="max-w-7xl mx-auto px-6 py-4 flex flex-wrap justify-between items-center gap-4">
+
+            <div class="flex items-center space-x-3">
+
+                <div class="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center font-black text-xl text-white shadow-lg shadow-indigo-500/20">
+                    SG
+                </div>
+
+                <div>
+                    <h1 class="text-xl font-bold tracking-tight text-white">
+                        SkillGraph Navigator
+                    </h1>
+
+                    <p class="text-xs text-slate-400">
+                        Powered by CognoDB & Cypher Graph Traversal
+                    </p>
+                </div>
+
+            </div>
+
+            <!-- Database status -->
+            <div
+                id="status"
+                class="px-4 py-1.5 rounded-full bg-slate-800 border border-slate-700 text-xs font-mono text-slate-400 flex items-center space-x-2">
+
+                <span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
+
+                <span>
+                    Connecting to CognoDB...
+                </span>
+
+            </div>
+
+        </div>
+
+    </header>
+
+
+    <!-- Main content -->
+    <main class="max-w-7xl mx-auto px-6 py-8 space-y-8">
+
+
+        <!-- Summary cards -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+
+
+            <!-- Person -->
+            <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-5 shadow-sm">
+
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                    Target Person
+                </span>
+
+                <h3 class="text-xl font-bold text-white mt-1">
+                    Alex Rivera
+                </h3>
+
+                <p class="text-xs text-indigo-400 mt-1">
+                    Junior Dev
+                </p>
+
+            </div>
+
+
+            <!-- Role -->
+            <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-5 shadow-sm">
+
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                    Target Career Role
+                </span>
+
+                <h3 class="text-xl font-bold text-white mt-1">
+                    AI Graph Engineer
+                </h3>
+
+                <p class="text-xs text-indigo-400 mt-1">
+                    Goal Position
+                </p>
+
+            </div>
+
+
+            <!-- Current skill -->
+            <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-5 shadow-sm">
+
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                    Acquired Skill
+                </span>
+
+                <h3 class="text-xl font-bold text-emerald-400 mt-1">
+                    Python
+                </h3>
+
+                <p class="text-xs text-slate-400 mt-1">
+                    1 Node Acquired
+                </p>
+
+            </div>
+
+
+            <!-- Graph statistics -->
+            <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-5 shadow-sm">
+
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                    Graph Size
+                </span>
+
+                <h3
+                    id="nodeCount"
+                    class="text-xl font-bold text-white mt-1">
+                    -- Nodes
+                </h3>
+
+                <p
+                    id="relationshipCount"
+                    class="text-xs text-slate-400 mt-1">
+                    -- Relationships
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- Analysis area -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+
+
+            <!-- Skill gap section -->
+            <section
+                class="bg-slate-900/60 border border-slate-800 rounded-2xl p-6 flex flex-col justify-between space-y-6">
+
+                <div>
+
+                    <div class="flex items-center justify-between mb-4">
+
+                        <h2 class="text-lg font-semibold text-white">
+                            Skill Gap Analysis
+                        </h2>
+
+                        <span class="text-xs px-2.5 py-1 rounded-md bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 font-mono">
+                            1..3 Hops
+                        </span>
+
+                    </div>
+
+
+                    <p class="text-sm text-slate-400 mb-6 leading-relaxed">
+                        Execute a multi-hop Cypher traversal query to find
+                        missing target skills and prerequisite requirements.
+                    </p>
+
+
+                    <!-- Analyze button -->
+                    <button
+                        id="analyzeBtn"
+                        type="button"
+                        class="w-full bg-indigo-600 hover:bg-indigo-500 active:scale-[0.98] text-white font-medium py-3 px-4 rounded-xl shadow-lg shadow-indigo-600/25 transition duration-150 flex items-center justify-center space-x-2">
+
+                        <span>
+                            Analyze Skill Gap
+                        </span>
+
+                    </button>
+
+
+                    <!-- Results -->
+                    <div
+                        id="gapResults"
+                        class="mt-6 space-y-4">
+
+                        <div class="text-center py-8 text-slate-400 text-sm border border-dashed border-slate-800 rounded-xl">
+
+                            Click above to execute graph analysis query.
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- Graph section -->
+            <section
+                class="lg:col-span-2 bg-slate-900/60 border border-slate-800 rounded-2xl p-6 flex flex-col space-y-4">
+
+
+                <div class="flex items-center justify-between">
+
+                    <div>
+
+                        <h2 class="text-lg font-semibold text-white">
+                            Interactive Skill Graph
+                        </h2>
+
+                        <p class="text-xs text-slate-400">
+                            Live network topology rendered from CognoDB
+                        </p>
+
+                    </div>
+
+
+                    <!-- Refresh button -->
+                    <button
+                        id="refreshBtn"
+                        type="button"
+                        class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium px-3 py-2 rounded-lg border border-slate-700 transition">
+
+                        Refresh Graph
+
+                    </button>
+
+                </div>
+
+
+                <!-- Network -->
+                <div
+                    id="network"
+                    class="w-full h-[450px] bg-slate-950 border border-slate-800/80 rounded-xl overflow-hidden relative">
+
+                    <div
+                        id="graphLoader"
+                        class="absolute inset-0 bg-slate-950/80 flex items-center justify-center text-xs font-mono text-slate-400">
+
+                        Loading Vis.js network layout...
+
+                    </div>
+
+                </div>
+
+            </section>
+
+        </div>
+
+    </main>
+
+
+    <!-- ========================================================= -->
+    <!-- Frontend JavaScript                                       -->
+    <!-- ========================================================= -->
+
+    <script>
+
+        let networkInstance = null;
+
+
+        // ---------------------------------------------------------
+        // Check database connection
+        // ---------------------------------------------------------
+
+        async function checkHealth() {
+
+            const statusEl = document.getElementById("status");
+
+            try {
+
+                const response = await fetch("/api/health");
+
+                if (!response.ok) {
+                    throw new Error(
+                        "Health check returned status " +
+                        response.status
+                    );
+                }
+
+                const data = await response.json();
+
+
+                if (data.status === "connected") {
+
+                    statusEl.className =
+                        "px-4 py-1.5 rounded-full " +
+                        "bg-emerald-500/10 " +
+                        "border border-emerald-500/20 " +
+                        "text-xs font-mono text-emerald-400 " +
+                        "flex items-center space-x-2";
+
+
+                    statusEl.innerHTML = `
+                        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                        <span>CognoDB Connected</span>
+                    `;
+
+                } else {
+
+                    throw new Error(
+                        "Database returned disconnected status"
+                    );
+
+                }
+
+            } catch (error) {
+
+                console.error(
+                    "Health Check Error:",
+                    error
+                );
+
+
+                statusEl.className =
+                    "px-4 py-1.5 rounded-full " +
+                    "bg-rose-500/10 " +
+                    "border border-rose-500/20 " +
+                    "text-xs font-mono text-rose-400 " +
+                    "flex items-center space-x-2";
+
+
+                statusEl.innerHTML = `
+                    <span class="w-2 h-2 rounded-full bg-rose-400"></span>
+                    <span>Database Disconnected</span>
+                `;
+
+            }
+
+        }
+
+
+        // ---------------------------------------------------------
+        // Load graph
+        // ---------------------------------------------------------
+
+        async function loadInteractiveGraph() {
+
+            const container =
+                document.getElementById("network");
+
+            const loader =
+                document.getElementById("graphLoader");
+
+            const refreshBtn =
+                document.getElementById("refreshBtn");
+
+
+            try {
+
+                if (loader) {
+                    loader.style.display = "flex";
+                    loader.innerHTML =
+                        "Loading Vis.js network layout...";
+                }
+
+
+                if (refreshBtn) {
+                    refreshBtn.innerText =
+                        "Refreshing...";
+                }
+
+
+                const response =
+                    await fetch("/api/graph");
+
+
+                if (!response.ok) {
+
+                    throw new Error(
+                        "Graph API returned " +
+                        response.status
+                    );
+
+                }
+
+
+                const relationships =
+                    await response.json();
+
+
+                const nodesMap =
+                    new Map();
+
+                const edges = [];
+
+
+                // Create nodes and relationships
+                relationships.forEach((item) => {
+
+                    const sourceLabel =
+                        item.sourceName ||
+                        item.sourceTitle ||
+                        item.sourceId;
+
+
+                    const targetLabel =
+                        item.targetName ||
+                        item.targetTitle ||
+                        item.targetId;
+
+
+                    if (!nodesMap.has(item.sourceId)) {
+
+                        nodesMap.set(
+                            item.sourceId,
+                            {
+                                id: item.sourceId,
+                                label: sourceLabel,
+                                type: item.sourceType
+                            }
+                        );
+
+                    }
+
+
+                    if (!nodesMap.has(item.targetId)) {
+
+                        nodesMap.set(
+                            item.targetId,
+                            {
+                                id: item.targetId,
+                                label: targetLabel,
+                                type: item.targetType
+                            }
+                        );
+
+                    }
+
+
+                    edges.push({
+
+                        from: item.sourceId,
+
+                        to: item.targetId,
+
+                        label: item.relationship,
+
+                        arrows: "to",
+
+                        color: {
+                            color: "#475569",
+                            highlight: "#818cf8"
+                        },
+
+                        font: {
+                            color: "#94a3b8",
+                            size: 10
+                        }
+
+                    });
+
+                });
+
+
+                // Convert nodes
+                const nodes =
+                    Array.from(
+                        nodesMap.values()
+                    ).map((node) => {
+
+                        let shape = "dot";
+                        let color = "#38bdf8";
+
+
+                        if (
+                            node.type === "Person"
+                        ) {
+
+                            shape = "diamond";
+                            color = "#34d399";
+
+                        }
+
+
+                        if (
+                            node.type === "Role"
+                        ) {
+
+                            shape = "box";
+                            color = "#a78bfa";
+
+                        }
+
+
+                        return {
+
+                            id: node.id,
+
+                            label: node.label,
+
+                            shape: shape,
+
+                            size: 20,
+
+                            color: {
+
+                                background: color,
+
+                                border: "#1e293b",
+
+                                highlight: {
+
+                                    background: "#6366f1",
+
+                                    border: "#ffffff"
+
+                                }
+
+                            },
+
+                            font: {
+
+                                color: "#f8fafc",
+
+                                size: 12
+
+                            }
+
+                        };
+
+                    });
+
+
+                // Update graph statistics
+                document.getElementById(
+                    "nodeCount"
+                ).innerText =
+                    nodes.length + " Nodes";
+
+
+                document.getElementById(
+                    "relationshipCount"
+                ).innerText =
+                    edges.length + " Relationships";
+
+
+                // Prepare Vis.js data
+                const data = {
+
+                    nodes:
+                        new vis.DataSet(nodes),
+
+                    edges:
+                        new vis.DataSet(edges)
+
+                };
+
+
+                // Graph options
+                const options = {
+
+                    physics: {
+
+                        enabled: true,
+
+                        stabilization: {
+
+                            iterations: 150
+
+                        }
+
+                    },
+
+                    interaction: {
+
+                        hover: true,
+
+                        dragNodes: true,
+
+                        navigationButtons: true,
+
+                        keyboard: true
+
+                    },
+
+                    edges: {
+
+                        smooth: true
+
+                    }
+
+                };
+
+
+                // Remove old graph
+                if (networkInstance) {
+
+                    networkInstance.destroy();
+
+                }
+
+
+                // Create new graph
+                networkInstance =
+                    new vis.Network(
+                        container,
+                        data,
+                        options
+                    );
+
+
+                if (loader) {
+
+                    loader.style.display =
+                        "none";
+
+                }
+
+
+            } catch (error) {
+
+                console.error(
+                    "Graph Error:",
+                    error
+                );
+
+
+                if (loader) {
+
+                    loader.style.display =
+                        "flex";
+
+                    loader.innerHTML = `
+                        <span class="text-rose-400">
+                            Failed to load graph data.
+                        </span>
+                    `;
+
+                }
+
+            } finally {
+
+                if (refreshBtn) {
+
+                    refreshBtn.innerText =
+                        "Refresh Graph";
+
+                }
+
+            }
+
+        }
+
+
+        // ---------------------------------------------------------
+        // Skill gap analysis
+        // ---------------------------------------------------------
+
+        async function runSkillGapAnalysis() {
+
+            const button =
+                document.getElementById(
+                    "analyzeBtn"
+                );
+
+
+            const resultsContainer =
+                document.getElementById(
+                    "gapResults"
+                );
+
+
+            // Loading state
+            button.disabled = true;
+
+
+            button.innerHTML = `
+
+                <svg
+                    class="animate-spin h-4 w-4 text-white"
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 24 24">
+
+                    <circle
+                        class="opacity-25"
+                        cx="12"
+                        cy="12"
+                        r="10"
+                        stroke="currentColor"
+                        stroke-width="4">
+                    </circle>
+
+                    <path
+                        class="opacity-75"
+                        fill="currentColor"
+                        d="M4 12a8 8 0 018-8V0
+                           C5.373 0 0 5.373 0 12h4zm2
+                           5.291A7.962 7.962 0 014
+                           12H0c0 3.042 1.135 5.824
+                           3 7.938l3-2.647z">
+                    </path>
+
+                </svg>
+
+                <span>
+                    Traversing CognoDB Graph...
+                </span>
+
+            `;
+
+
+            try {
+
+                const response =
+                    await fetch(
+                        "/api/skill-gap/p1/r1"
+                    );
+
+
+                if (!response.ok) {
+
+                    throw new Error(
+                        "Skill gap query returned " +
+                        response.status
+                    );
+
+                }
+
+
+                const data =
+                    await response.json();
+
+
+                resultsContainer.innerHTML =
+                    "";
+
+
+                // No gaps
+                if (
+                    !data.gapAnalysis ||
+                    data.gapAnalysis.length === 0
+                ) {
+
+                    resultsContainer.innerHTML = `
+
+                        <div
+                            class="p-4 rounded-xl
+                            bg-emerald-500/10
+                            border border-emerald-500/20
+                            text-emerald-400 text-xs">
+
+                            No missing skills detected!
+
+                        </div>
+
+                    `;
+
+                    return;
+
+                }
+
+
+                // Display each missing skill
+                data.gapAnalysis.forEach(
+                    (gap) => {
+
+                        const missing =
+                            gap.missingSkill ||
+                            gap.MissingSkill ||
+                            "Unknown skill";
+
+
+                        const prerequisites =
+                            gap.prerequisites ||
+                            gap.Prerequisites ||
+                            [];
+
+
+                        const card =
+                            document.createElement(
+                                "div"
+                            );
+
+
+                        card.className =
+                            "bg-slate-950 " +
+                            "border border-slate-800 " +
+                            "p-4 rounded-xl space-y-3 " +
+                            "transition-all " +
+                            "hover:border-slate-700";
+
+
+                        const tags =
+                            prerequisites
+                                .filter(Boolean)
+                                .map(
+                                    (skill) => `
+
+                                        <span
+                                            class="px-2.5 py-1
+                                            rounded-md
+                                            bg-indigo-500/10
+                                            border
+                                            border-indigo-500/20
+                                            text-indigo-300
+                                            text-xs
+                                            font-medium">
+
+                                            ${skill}
+
+                                        </span>
+
+                                    `
+                                )
+                                .join(" ");
+
+
+                        card.innerHTML = `
+
+                            <div
+                                class="flex items-center
+                                justify-between">
+
+                                <span
+                                    class="text-xs
+                                    font-semibold
+                                    text-rose-400
+                                    uppercase
+                                    tracking-wider">
+
+                                    Missing Skill
+
+                                </span>
+
+
+                                <span
+                                    class="w-2 h-2
+                                    rounded-full
+                                    bg-rose-500">
+                                </span>
+
+                            </div>
+
+
+                            <h4
+                                class="text-base
+                                font-bold text-white">
+
+                                ${missing}
+
+                            </h4>
+
+
+                            <div>
+
+                                <p
+                                    class="text-xs
+                                    text-slate-400 mb-2">
+
+                                    Multi-Hop Prerequisites:
+
+                                </p>
+
+
+                                <div
+                                    class="flex flex-wrap
+                                    gap-1.5">
+
+                                    ${
+                                        tags ||
+                                        `
+                                        <span
+                                            class="text-xs
+                                            text-slate-400">
+
+                                            None
+
+                                        </span>
+                                        `
+                                    }
+
+                                </div>
+
+                            </div>
+
+                        `;
+
+
+                        resultsContainer.appendChild(
+                            card
+                        );
+
+                    }
+                );
+
+
+            } catch (error) {
+
+                console.error(
+                    "Skill Gap Error:",
+                    error
+                );
+
+
+                resultsContainer.innerHTML = `
+
+                    <div
+                        class="p-4 rounded-xl
+                        bg-rose-500/10
+                        border border-rose-500/20
+                        text-rose-400 text-xs">
+
+                        Analysis failed.
+                        Make sure the server is running.
+
+                    </div>
+
+                `;
+
+            } finally {
+
+                // Restore button
+                button.disabled = false;
+
+                button.innerHTML = `
+
+                    <span>
+                        Analyze Skill Gap
+                    </span>
+
+                `;
+
+            }
+
+        }
+
+
+        // ---------------------------------------------------------
+        // Page initialization
+        // ---------------------------------------------------------
+
+        window.addEventListener(
+            "load",
+            function () {
+
+                // Check database
+                checkHealth();
+
+                // Load graph
+                loadInteractiveGraph();
+
+
+                // Analyze button
+                const analyzeButton =
+                    document.getElementById(
+                        "analyzeBtn"
+                    );
+
+
+                if (analyzeButton) {
+
+                    analyzeButton.addEventListener(
+                        "click",
+                        runSkillGapAnalysis
+                    );
+
+                }
+
+
+                // Refresh button
+                const refreshButton =
+                    document.getElementById(
+                        "refreshBtn"
+                    );
+
+
+                if (refreshButton) {
+
+                    refreshButton.addEventListener(
+                        "click",
+                        loadInteractiveGraph
+                    );
+
+                }
+
+            }
+        );
+
+    </script>
+
+</body>
+</html>
